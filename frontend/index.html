@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AirPlay Receiver — iPhone to Windows Screen Mirroring</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Remix Icons for Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow-bg"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="navbar">
+      <div class="brand">
+        <div class="logo-icon">
+          <i class="ri-airplay-line"></i>
+        </div>
+        <div class="brand-text">
+          <h1>AirPlay Receiver</h1>
+          <span class="subtitle">iPhone to Windows Stream Hub</span>
+        </div>
+      </div>
+
+      <div class="status-indicator">
+        <span class="pulse-dot" id="statusDot"></span>
+        <span id="statusText" class="status-badge idle">Searching for iPhone...</span>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="dashboard-grid">
+      <!-- Left Column: Video Preview & Mirror Stage -->
+      <section class="mirror-section card-glass">
+        <div class="card-header">
+          <div class="header-title">
+            <i class="ri-tv-line"></i>
+            <h2>Live Mirroring Display</h2>
+          </div>
+          <div class="controls">
+            <button id="btnRecord" class="btn btn-secondary" title="Record Screen">
+              <i class="ri-record-circle-line"></i>
+              <span>Record</span>
+            </button>
+            <button id="btnFullscreen" class="btn btn-icon" title="Full Screen">
+              <i class="ri-fullscreen-line"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Video Viewport / Canvas Container -->
+        <div class="viewport-wrapper" id="viewport">
+          <div class="empty-state" id="emptyState">
+            <div class="phone-graphic">
+              <div class="phone-frame">
+                <div class="phone-notch"></div>
+                <div class="radar-ping"></div>
+                <i class="ri-smartphone-line phone-icon"></i>
+              </div>
+            </div>
+            <h3>Ready to Connect</h3>
+            <p>On your iPhone, open <strong>Control Center</strong> &rarr; tap <strong>Screen Mirroring</strong> &rarr; select <mark id="targetDeviceName">WinAirPlay-Display</mark>.</p>
+          </div>
+
+          <!-- Active Mirroring Screen Frame (Hidden until connected) -->
+          <div class="active-mirror-container hidden" id="mirrorContainer">
+            <div class="mock-iphone-screen">
+              <div class="screen-header">
+                <span class="time">09:41</span>
+                <div class="icons">
+                  <i class="ri-signal-tower-fill"></i>
+                  <i class="ri-wifi-line"></i>
+                  <i class="ri-battery-fill"></i>
+                </div>
+              </div>
+              <div class="screen-content">
+                <div class="app-icon"><i class="ri-apple-line"></i></div>
+                <p class="connected-device-label" id="connectedDeviceName">iPhone 15 Pro</p>
+                <div class="stream-wave">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <p class="sub-text">Live 60 FPS Mirroring Active</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Controls & Telemetry Stats -->
+      <aside class="sidebar-section">
+        <!-- Telemetry Cards -->
+        <div class="stats-grid">
+          <div class="stat-card card-glass">
+            <div class="stat-icon purple"><i class="ri-speed-up-line"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">Frame Rate</span>
+              <span class="stat-value" id="valFps">0 <small>FPS</small></span>
+            </div>
+          </div>
+
+          <div class="stat-card card-glass">
+            <div class="stat-icon cyan"><i class="ri-timer-flash-line"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">Latency</span>
+              <span class="stat-value" id="valLatency">0 <small>ms</small></span>
+            </div>
+          </div>
+
+          <div class="stat-card card-glass">
+            <div class="stat-icon green"><i class="ri-dashboard-3-line"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">Bitrate</span>
+              <span class="stat-value" id="valBitrate">0 <small>Mbps</small></span>
+            </div>
+          </div>
+
+          <div class="stat-card card-glass">
+            <div class="stat-icon amber"><i class="ri-cpu-line"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">Decoder Engine</span>
+              <span class="stat-value text-sm" id="valDecoder">Direct3D HW</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings & Configuration -->
+        <div class="settings-card card-glass">
+          <div class="card-header">
+            <div class="header-title">
+              <i class="ri-settings-3-line"></i>
+              <h3>Receiver Options</h3>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="selectResolution">Stream Quality / Resolution</label>
+            <select id="selectResolution" class="custom-select">
+              <option value="1920x1080" selected>1080p Full HD (1920×1080 @ 60fps)</option>
+              <option value="1280x720">720p HD (1280×720 @ 60fps)</option>
+              <option value="3840x2160">4K Ultra HD (3840×2160 @ 60fps)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Device Discovery Address</label>
+            <div class="ip-box">
+              <i class="ri-wifi-line"></i>
+              <span id="valIpAddress">Loading network IP...</span>
+            </div>
+          </div>
+
+          <div class="test-trigger-area">
+            <button id="btnSimulate" class="btn btn-primary btn-block">
+              <i class="ri-play-circle-line"></i>
+              <span>Simulate iPhone Connection</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>AirPlay Mirroring Server for Windows &bull; Powered by mDNS Zeroconf &amp; Hardware H.264 Decoder</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
